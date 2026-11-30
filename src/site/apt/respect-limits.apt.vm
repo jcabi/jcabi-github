@@ -68,6 +68,8 @@ GitHub github = new RtGitHub(
   a successful GET. On the next GET, send the ETag unchanged in
   <<<If-None-Match>>>. On a 304, reuse the stored body. If the server
   returns a fresh 200, replace the cached body and ETag before polling again.
+  If that 200 has no ETag, clear the stored one and send later GETs without
+  <<<If-None-Match>>>.
   An authenticated 304 does not consume the primary GitHub rate limit.
   This example uses an authenticated <<<GitHub github>>> and
   <<<com.jcabi.http.response.RestResponse>>> to check HTTP statuses:
@@ -76,14 +78,37 @@ GitHub github = new RtGitHub(
 Request request = github.entry().uri().path("/repos/octocat/Hello-World").back();
 Response first = request.fetch().as(RestResponse.class).assertStatus(200);
 String body = first.body();
-Map<String, List<String>> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-headers.putAll(first.headers());
-List<String> tags = headers.get("ETag");
-if (tags != null && !tags.isEmpty()) {
-    Response next = request.header("If-None-Match", tags.get(0)).fetch();
-    if (next.status() != 304) {
-        body = next.as(RestResponse.class).assertStatus(200).body();
+String etag = etag(first);
++--
+
+  Repeat this block on every poll:
+
++--
+Request poll = request;
+if (etag != null) {
+    poll = request.header("If-None-Match", etag);
+}
+Response next = poll.fetch();
+if (etag == null || next.status() != 304) {
+    next.as(RestResponse.class).assertStatus(200);
+    body = next.body();
+    etag = etag(next);
+}
++--
+
+  The <<<etag()>>> helper reads the header case-insensitively and returns
+  <<<null>>> when the response has no ETag:
+
++--
+private static String etag(Response response) {
+    Map<String, List<String>> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    headers.putAll(response.headers());
+    List<String> tags = headers.get("ETag");
+    String tag = null;
+    if (tags != null && !tags.isEmpty()) {
+        tag = tags.get(0);
     }
+    return tag;
 }
 +--
 
