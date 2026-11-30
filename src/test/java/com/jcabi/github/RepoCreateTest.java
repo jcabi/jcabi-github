@@ -17,23 +17,52 @@ import org.junit.jupiter.api.Test;
 final class RepoCreateTest {
 
     @Test
-    void keepsExtraFieldsIndependentAcrossBranches() {
+    void keepsOriginalSettingsWithoutAddedField() {
         final Repos.RepoCreate initial = new Repos.RepoCreate("sample", false);
-        final String key = "has_wiki";
-        final Repos.RepoCreate enabled = initial.with(key, JsonValue.TRUE);
-        final Repos.RepoCreate disabled = enabled.with(key, JsonValue.FALSE);
-        MatcherAssert.assertThat(initial.json().containsKey(key), Matchers.is(false));
-        MatcherAssert.assertThat(enabled.json().getBoolean(key), Matchers.is(true));
-        MatcherAssert.assertThat(disabled.json().getBoolean(key), Matchers.is(false));
+        initial.with("has_wiki", JsonValue.TRUE);
+        MatcherAssert.assertThat(
+            "Adding a field must not change the original settings",
+            initial.json().containsKey("has_wiki"),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void keepsDerivedSettingsWhenFieldIsReplaced() {
+        final Repos.RepoCreate enabled = new Repos.RepoCreate("sample", false)
+            .with("has_wiki", JsonValue.TRUE);
+        enabled.with("has_wiki", JsonValue.FALSE);
+        MatcherAssert.assertThat(
+            "Replacing a field must not change the settings it came from",
+            enabled.json().getBoolean("has_wiki"),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void storesReplacedFieldValue() {
+        MatcherAssert.assertThat(
+            "Replacing a field must store the new value",
+            new Repos.RepoCreate("sample", false)
+                .with("has_wiki", JsonValue.TRUE)
+                .with("has_wiki", JsonValue.FALSE)
+                .json()
+                .getBoolean("has_wiki"),
+            Matchers.is(false)
+        );
     }
 
     @Test
     void keepsExtraFieldsWhenChangingNamedSettings() {
-        final String key = "has_issues";
-        final Repos.RepoCreate renamed = new Repos.RepoCreate("sample", true)
-            .with(key, JsonValue.FALSE)
-            .withDescription("renamed project")
-            .withName("renamed");
-        MatcherAssert.assertThat(renamed.json().get(key), Matchers.equalTo(JsonValue.FALSE));
+        MatcherAssert.assertThat(
+            "Changing name and description must keep extra fields",
+            new Repos.RepoCreate("sample", true)
+                .with("has_issues", JsonValue.FALSE)
+                .withDescription("renamed project")
+                .withName("renamed")
+                .json()
+                .get("has_issues"),
+            Matchers.equalTo(JsonValue.FALSE)
+        );
     }
 }

@@ -168,7 +168,7 @@ public interface Repos {
             final String org
         ) {
             this(
-                nme,
+                Repos.RepoCreate.checked(nme),
                 prvt,
                 desc,
                 page,
@@ -187,7 +187,7 @@ public interface Repos {
             final String org,
             final Map<String, JsonValue> extra
         ) {
-            this.repo = Repos.RepoCreate.checked(nme);
+            this.repo = nme;
             this.priv = prvt;
             this.descr = desc;
             this.home = page;
@@ -262,7 +262,7 @@ public interface Repos {
          */
         public Repos.RepoCreate withName(final String nme) {
             return new Repos.RepoCreate(
-                nme,
+                Repos.RepoCreate.checked(nme),
                 this.priv,
                 this.descr,
                 this.home,
