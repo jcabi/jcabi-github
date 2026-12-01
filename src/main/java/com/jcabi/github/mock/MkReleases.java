@@ -92,7 +92,7 @@ final class MkReleases implements Releases {
         try {
             number = 1 + this.storage.xml().xpath(
                 this.xpath().concat("/release/id/text()")
-            ).size();
+            ).stream().mapToInt(Integer::parseInt).max().orElse(0);
             this.storage.apply(
                 new Directives().xpath(this.xpath()).add("release")
                     .add("id").set(Integer.toString(number)).up()
