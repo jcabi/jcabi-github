@@ -207,13 +207,13 @@
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
-      <version>2.23.0</version>
+      <version>2.23.1</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-core</artifactId>
-      <version>2.23.0</version>
+      <version>2.23.1</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -234,9 +234,19 @@
       <dependency>
         <groupId>com.fasterxml.jackson</groupId>
         <artifactId>jackson-bom</artifactId>
-        <version>2.23.0</version>
+        <version>2.23.1</version>
         <scope>import</scope>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>2.1.0-alpha1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.javassist</groupId>
+        <artifactId>javassist</artifactId>
+        <version>3.33.0-GA</version>
       </dependency>
       <dependency>
         <groupId>net.bytebuddy</groupId>
@@ -254,7 +264,7 @@
     <plugins>
       <plugin>
         <artifactId>maven-failsafe-plugin</artifactId>
-        <version>3.6.1</version>
+        <version>3.7.0</version>
         <executions>
           <execution>
             <goals>
