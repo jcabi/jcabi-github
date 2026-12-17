@@ -138,4 +138,29 @@ final class MkReleasesTest {
             Matchers.is(true)
         );
     }
+
+    @Test
+    void doesNotReuseIdAfterDeletion() throws IOException {
+        final Releases releases = new MkGitHub().randomRepo().releases();
+        final Release alpha = releases.create("alpha");
+        final Release beta = releases.create("beta");
+        releases.remove(alpha.number());
+        final Release gamma = releases.create("gamma");
+        MatcherAssert.assertThat(
+            "gamma must not reuse alpha's id",
+            gamma.number(),
+            Matchers.not(Matchers.equalTo(alpha.number()))
+        );
+        MatcherAssert.assertThat(
+            "gamma must not reuse beta's id",
+            gamma.number(),
+            Matchers.not(Matchers.equalTo(beta.number()))
+        );
+        releases.remove(gamma.number());
+        MatcherAssert.assertThat(
+            "removing gamma must not delete beta",
+            releases.iterate().iterator().hasNext(),
+            Matchers.is(true)
+        );
+    }
 }

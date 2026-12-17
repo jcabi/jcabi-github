@@ -93,4 +93,33 @@ final class MkMilestonesTest {
             Matchers.iterableWithSize(1)
         );
     }
+
+    /**
+     * MkMilestones must not reuse a number after a milestone is removed.
+     */
+    @Test
+    void doesNotReuseNumberAfterDeletion() throws IOException {
+        final Milestones milestones = new MkGitHub().randomRepo()
+            .milestones();
+        final Milestone alpha = milestones.create("alpha");
+        final Milestone beta = milestones.create("beta");
+        milestones.remove(alpha.number());
+        final Milestone gamma = milestones.create("gamma");
+        MatcherAssert.assertThat(
+            "gamma must not reuse alpha's number",
+            gamma.number(),
+            Matchers.not(Matchers.equalTo(alpha.number()))
+        );
+        MatcherAssert.assertThat(
+            "gamma must not reuse beta's number",
+            gamma.number(),
+            Matchers.not(Matchers.equalTo(beta.number()))
+        );
+        milestones.remove(gamma.number());
+        MatcherAssert.assertThat(
+            "removing gamma must not delete beta",
+            milestones.iterate(new ArrayMap<>()),
+            Matchers.iterableWithSize(1)
+        );
+    }
 }
