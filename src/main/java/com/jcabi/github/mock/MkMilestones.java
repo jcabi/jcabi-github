@@ -67,7 +67,7 @@ final class MkMilestones implements Milestones {
     public Milestone create(final String title) throws IOException {
         final int number = 1 + this.storage.xml().xpath(
             this.xpath().concat("/milestone/number/text()")
-        ).size();
+        ).stream().mapToInt(Integer::parseInt).max().orElse(0);
         this.storage.apply(
             new Directives().xpath(this.xpath()).add("milestone")
                 .add("number").set(Integer.toString(number)).up()
