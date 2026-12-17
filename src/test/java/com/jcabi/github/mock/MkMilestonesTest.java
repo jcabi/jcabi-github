@@ -4,6 +4,7 @@
  */
 package com.jcabi.github.mock;
 
+import com.jcabi.github.Milestone;
 import com.jcabi.github.Milestones;
 import com.jcabi.github.Repo;
 import com.jcabi.immutable.ArrayMap;
