@@ -139,28 +139,39 @@ final class MkReleasesTest {
         );
     }
 
+    /**
+     * MkReleases must not reuse an id after a release is removed.
+     */
     @Test
     void doesNotReuseIdAfterDeletion() throws IOException {
         final Releases releases = new MkGitHub().randomRepo().releases();
         final Release alpha = releases.create("alpha");
         final Release beta = releases.create("beta");
         releases.remove(alpha.number());
-        final Release gamma = releases.create("gamma");
         MatcherAssert.assertThat(
-            "gamma must not reuse alpha's id",
-            gamma.number(),
-            Matchers.not(Matchers.equalTo(alpha.number()))
+            "gamma must not reuse the id of alpha or beta",
+            releases.create("gamma").number(),
+            Matchers.allOf(
+                Matchers.not(Matchers.equalTo(alpha.number())),
+                Matchers.not(Matchers.equalTo(beta.number()))
+            )
         );
-        MatcherAssert.assertThat(
-            "gamma must not reuse beta's id",
-            gamma.number(),
-            Matchers.not(Matchers.equalTo(beta.number()))
-        );
-        releases.remove(gamma.number());
+    }
+
+    /**
+     * Removing a release created after a deletion must keep the others.
+     */
+    @Test
+    void keepsOthersWhenRemovingAfterDeletion() throws IOException {
+        final Releases releases = new MkGitHub().randomRepo().releases();
+        final Release alpha = releases.create("alpha");
+        releases.create("beta");
+        releases.remove(alpha.number());
+        releases.remove(releases.create("gamma").number());
         MatcherAssert.assertThat(
             "removing gamma must not delete beta",
-            releases.iterate().iterator().hasNext(),
-            Matchers.is(true)
+            releases.iterate(),
+            Matchers.iterableWithSize(1)
         );
     }
 }
