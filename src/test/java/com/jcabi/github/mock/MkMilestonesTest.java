@@ -105,18 +105,27 @@ final class MkMilestonesTest {
         final Milestone alpha = milestones.create("alpha");
         final Milestone beta = milestones.create("beta");
         milestones.remove(alpha.number());
-        final Milestone gamma = milestones.create("gamma");
         MatcherAssert.assertThat(
-            "gamma must not reuse alpha's number",
-            gamma.number(),
-            Matchers.not(Matchers.equalTo(alpha.number()))
+            "gamma must not reuse the number of alpha or beta",
+            milestones.create("gamma").number(),
+            Matchers.allOf(
+                Matchers.not(Matchers.equalTo(alpha.number())),
+                Matchers.not(Matchers.equalTo(beta.number()))
+            )
         );
-        MatcherAssert.assertThat(
-            "gamma must not reuse beta's number",
-            gamma.number(),
-            Matchers.not(Matchers.equalTo(beta.number()))
-        );
-        milestones.remove(gamma.number());
+    }
+
+    /**
+     * Removing a milestone created after a deletion must keep the others.
+     */
+    @Test
+    void keepsOthersWhenRemovingAfterDeletion() throws IOException {
+        final Milestones milestones = new MkGitHub().randomRepo()
+            .milestones();
+        final Milestone alpha = milestones.create("alpha");
+        milestones.create("beta");
+        milestones.remove(alpha.number());
+        milestones.remove(milestones.create("gamma").number());
         MatcherAssert.assertThat(
             "removing gamma must not delete beta",
             milestones.iterate(new ArrayMap<>()),
