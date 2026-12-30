@@ -40,8 +40,8 @@ final class RtCommit implements Commit {
      * Public ctor.
      *
      * @param req RESTful request
-     * @param repo Owner of this comment
-     * @param sha Number of the get
+     * @param repo Repository containing this commit
+     * @param sha Commit SHA hash
      */
     RtCommit(final Request req, final Repo repo, final String sha) {
         this(

@@ -4,6 +4,7 @@
  */
 package com.jcabi.github.mock;
 
+import com.jcabi.github.Milestone;
 import com.jcabi.github.Milestones;
 import com.jcabi.github.Repo;
 import com.jcabi.immutable.ArrayMap;
@@ -89,6 +90,44 @@ final class MkMilestonesTest {
         milestones.create("testMilestone");
         MatcherAssert.assertThat(
             "Collection size is incorrect",
+            milestones.iterate(new ArrayMap<>()),
+            Matchers.iterableWithSize(1)
+        );
+    }
+
+    /**
+     * MkMilestones must not reuse a number after a milestone is removed.
+     */
+    @Test
+    void doesNotReuseNumberAfterDeletion() throws IOException {
+        final Milestones milestones = new MkGitHub().randomRepo()
+            .milestones();
+        final Milestone alpha = milestones.create("alpha");
+        final Milestone beta = milestones.create("beta");
+        milestones.remove(alpha.number());
+        MatcherAssert.assertThat(
+            "gamma must not reuse the number of alpha or beta",
+            milestones.create("gamma").number(),
+            Matchers.allOf(
+                Matchers.not(Matchers.equalTo(alpha.number())),
+                Matchers.not(Matchers.equalTo(beta.number()))
+            )
+        );
+    }
+
+    /**
+     * Removing a milestone created after a deletion must keep the others.
+     */
+    @Test
+    void keepsOthersWhenRemovingAfterDeletion() throws IOException {
+        final Milestones milestones = new MkGitHub().randomRepo()
+            .milestones();
+        final Milestone alpha = milestones.create("alpha");
+        milestones.create("beta");
+        milestones.remove(alpha.number());
+        milestones.remove(milestones.create("gamma").number());
+        MatcherAssert.assertThat(
+            "removing gamma must not delete beta",
             milestones.iterate(new ArrayMap<>()),
             Matchers.iterableWithSize(1)
         );
