@@ -86,6 +86,20 @@ final class MkReleasesTest {
     }
 
     @Test
+    void createsDistinctReleaseAfterDeletingEarlierOne() throws IOException {
+        final Releases releases = new MkGitHub().randomRepo().releases();
+        final int first = releases.create("v2.0.1").number();
+        releases.create("v2.0.2");
+        releases.remove(first);
+        releases.remove(releases.create("v2.0.3").number());
+        MatcherAssert.assertThat(
+            "Creating a release after a deletion reused a number in use",
+            new Release.Smart(releases.iterate().iterator().next()).tag(),
+            Matchers.equalTo("v2.0.2")
+        );
+    }
+
+    @Test
     void findsReleaseByTag() throws IOException {
         final Releases releases = new MkGitHub().randomRepo().releases();
         final String tag = "v5.0";
